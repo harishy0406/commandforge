@@ -22,8 +22,10 @@ import {
 } from 'lucide-react';
 import { ServerSettings, BackendHealth, AIProviderPreset } from '../types/api';
 import { ApiService } from '../services/api';
+import { useToast } from '../hooks/useToast';
 
 export const SettingsPage: React.FC = () => {
+  const { showToast } = useToast();
   const [settings, setSettings] = useState<ServerSettings | null>(null);
   const [health, setHealth] = useState<BackendHealth | null>(null);
   const [presets, setPresets] = useState<AIProviderPreset[]>([]);
@@ -94,6 +96,7 @@ export const SettingsPage: React.FC = () => {
       setSettings(updated);
       setApiKey(''); // Clear entered secret from UI state after saving
       setSavedNotice(true);
+      showToast('Settings saved successfully', 'success');
 
       const h = await ApiService.getHealth().catch(() => null);
       if (h) setHealth(h);
@@ -101,6 +104,7 @@ export const SettingsPage: React.FC = () => {
       setTimeout(() => setSavedNotice(false), 3500);
     } catch (err) {
       console.error('Failed to save settings:', err);
+      showToast('Failed to save settings', 'error');
     } finally {
       setIsSaving(false);
     }

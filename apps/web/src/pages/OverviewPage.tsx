@@ -25,6 +25,7 @@ import {
 } from 'recharts';
 import { DashboardSummary } from '../types/api';
 import { ApiService } from '../services/api';
+import { formatDuration } from '../utils/format';
 
 interface OverviewPageProps {
   onNavigateAssistant: () => void;
@@ -217,7 +218,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             </div>
           </div>
           <div className="text-3xl font-extrabold text-cyan-300 tabular-nums tracking-tight">
-            {loading ? '...' : `${summary?.average_duration_ms?.toFixed(1) ?? '0.0'} ms`}
+            {loading ? '...' : formatDuration(summary?.average_duration_ms ?? 0)}
           </div>
           <p className="mt-1.5 text-[11px] text-slate-400 font-mono">Average execution time</p>
         </div>

@@ -9,6 +9,7 @@ import { SystemMonitorPage } from '../pages/SystemMonitorPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { AboutModal } from '../pages/AboutModal';
 import { ApiService } from '../services/api';
+import { ToastProvider } from '../hooks/useToast';
 
 export const App: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavItem>('overview');
@@ -63,7 +64,8 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#050811] bg-grid-pattern font-sans text-slate-100">
+    <ToastProvider>
+      <div className="flex h-screen w-screen overflow-hidden bg-[#050811] bg-grid-pattern font-sans text-slate-100">
       {/* Sidebar Navigation */}
       <Sidebar
         currentTab={currentTab}
@@ -136,5 +138,6 @@ export const App: React.FC = () => {
         </main>
       </div>
     </div>
+    </ToastProvider>
   );
 };

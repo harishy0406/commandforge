@@ -26,6 +26,7 @@ import {
 } from 'recharts';
 import { SystemMetrics, SystemDiagnostics } from '../types/api';
 import { ApiService } from '../services/api';
+import { formatDuration } from '../utils/format';
 
 export const SystemMonitorPage: React.FC = () => {
   const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
