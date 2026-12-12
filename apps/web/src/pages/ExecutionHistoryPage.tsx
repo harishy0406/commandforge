@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { CommandRecord } from '../types/api';
 import { ApiService } from '../services/api';
+import { useToast } from '../hooks/useToast';
+import { formatDuration } from '../utils/format';
 
 interface ExecutionHistoryPageProps {
   selectedRecordId?: string | null;
@@ -33,6 +35,7 @@ export const ExecutionHistoryPage: React.FC<ExecutionHistoryPageProps> = ({
   selectedRecordId,
   onClearSelectedRecord,
 }) => {
+  const { showToast } = useToast();
   const [records, setRecords] = useState<CommandRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -84,6 +87,7 @@ export const ExecutionHistoryPage: React.FC<ExecutionHistoryPageProps> = ({
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 1800);
+    showToast('Command copied to clipboard', 'success');
   };
 
   const totalPages = Math.max(1, Math.ceil(total / 15));
@@ -376,7 +380,7 @@ export const ExecutionHistoryPage: React.FC<ExecutionHistoryPageProps> = ({
                     </td>
 
                     <td className="py-3 px-4 text-right text-slate-300 font-mono tabular-nums whitespace-nowrap">
-                      {item.duration_ms.toFixed(1)} ms
+                      {formatDuration(item.duration_ms)}
                     </td>
 
                     <td className="py-3 px-4 text-center">
@@ -501,7 +505,7 @@ export const ExecutionHistoryPage: React.FC<ExecutionHistoryPageProps> = ({
               <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 p-3">
                 <span className="label-micro text-slate-500 block">Duration</span>
                 <span className="mt-1 font-bold text-cyan-300 tabular-nums">
-                  {activeModalRecord.duration_ms.toFixed(1)} ms
+                  {formatDuration(activeModalRecord.duration_ms)}
                 </span>
               </div>
             </div>
@@ -523,6 +527,7 @@ export const ExecutionHistoryPage: React.FC<ExecutionHistoryPageProps> = ({
                     navigator.clipboard.writeText(activeModalRecord.command);
                     setCopiedModalCmd(true);
                     setTimeout(() => setCopiedModalCmd(false), 2000);
+                    showToast('Command copied to clipboard', 'success');
                   }}
                   className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 font-mono"
                 >
@@ -553,6 +558,7 @@ export const ExecutionHistoryPage: React.FC<ExecutionHistoryPageProps> = ({
                       navigator.clipboard.writeText(activeModalRecord.stdout_output);
                       setCopiedModalOut(true);
                       setTimeout(() => setCopiedModalOut(false), 2000);
+                      showToast('Output copied to clipboard', 'success');
                     }}
                     className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 font-mono"
                   >

@@ -34,6 +34,8 @@ import {
 } from 'lucide-react';
 import { GeneratedCommand, ExecutionResult, RiskLevel, BatchValidationResponse } from '../types/api';
 import { ApiService } from '../services/api';
+import { useToast } from '../hooks/useToast';
+import { formatDuration } from '../utils/format';
 
 interface PlaybookItem {
   id: string;
@@ -128,6 +130,7 @@ const PLAYBOOKS: PlaybookItem[] = [
 ];
 
 export const CommandAssistantPage: React.FC = () => {
+  const { showToast } = useToast();
   const [prompt, setPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generated, setGenerated] = useState<GeneratedCommand | null>(null);
@@ -378,6 +381,7 @@ export const CommandAssistantPage: React.FC = () => {
       navigator.clipboard.writeText(cmd);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      showToast('Command copied to clipboard', 'success');
     }
   };
 
@@ -388,6 +392,7 @@ export const CommandAssistantPage: React.FC = () => {
       navigator.clipboard.writeText(output);
       setOutputCopied(true);
       setTimeout(() => setOutputCopied(false), 2000);
+      showToast('Output copied to clipboard', 'success');
     }
   };
 
@@ -437,8 +442,13 @@ export const CommandAssistantPage: React.FC = () => {
 
       setExecutionResult(result);
       setShowHighRiskModal(false);
+      showToast(
+        result.status === 'success' ? 'Command executed successfully' : 'Command execution failed',
+        result.status === 'success' ? 'success' : 'error'
+      );
     } catch (err: any) {
       setError(err.message || 'Execution failed');
+      showToast(err.message || 'Execution failed', 'error');
     } finally {
       setIsExecuting(false);
       setActiveExecutionId(null);
@@ -1105,7 +1115,7 @@ export const CommandAssistantPage: React.FC = () => {
               </span>
 
               <span className="text-slate-400 tabular-nums">Exit Code: {executionResult.exit_code}</span>
-              <span className="text-cyan-400 font-bold tabular-nums">{executionResult.duration_ms.toFixed(1)} ms</span>
+              <span className="text-cyan-400 font-bold tabular-nums">{formatDuration(executionResult.duration_ms)}</span>
             </div>
           </div>
 
