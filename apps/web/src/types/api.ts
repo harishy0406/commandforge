@@ -161,6 +161,7 @@ export interface BackendHealth {
   ai_model?: string;
   has_ai_api_key?: boolean;
   active_ast_rules?: number;
+  uptime_seconds?: number;
 }
 
 export interface AIProviderPreset {
