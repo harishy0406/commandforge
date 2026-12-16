@@ -21,12 +21,25 @@ interface AboutModalProps {
 
 export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
   const [health, setHealth] = useState<BackendHealth | null>(null);
+  const [healthPrevUptime, setHealthPrevUptime] = useState<string>('');
 
   useEffect(() => {
     ApiService.getHealth()
       .then(setHealth)
       .catch(() => null);
-  }, []);
+
+    // Format uptime into human-readable string
+    if (health?.uptime_seconds !== undefined) {
+      const secs = health.uptime_seconds;
+      const mins = Math.floor(secs / 60);
+      const remainingSecs = secs % 60;
+      if (mins > 0) {
+        setHealthPrevUptime(`${mins}m ${remainingSecs}s`);
+      } else {
+        setHealthPrevUptime(`${remainingSecs}s`);
+      }
+    }
+  }, [health]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-150">
@@ -47,9 +60,19 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                   v1.0.0 C++20
                 </span>
                 {health && (
-                  <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-300 font-semibold">
-                    ● {health.status} ({health.active_ast_rules || 21} rules)
-                  </span>
+                  <>
+                    <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-300 font-semibold">
+                      ● {health.status}
+                    </span>
+                    {health.uptime_seconds !== undefined && (
+                      <span className="text-[9px] text-slate-400 ml-1 font-mono">
+                        ({healthPrevUptime})
+                      </span>
+                    )}
+                    <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-300 font-semibold">
+                      {health.active_ast_rules} rules
+                    </span>
+                  </>
                 )}
               </div>
               <p className="text-xs text-slate-400">
@@ -78,7 +101,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
               <span>C++20 Engine</span>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed font-sans">
-              cpp-httplib C++20 REST API, sub-millisecond AST parser with {health?.active_ast_rules || 21} rules.
+              cpp-httplib C++20 REST API, sub-millisecond AST parser with {health?.active_ast_rules} rules.
             </p>
           </div>
 

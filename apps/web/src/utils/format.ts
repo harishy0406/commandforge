@@ -5,8 +5,15 @@
  *   1200ms -> "1.2s"
  *   65000ms -> "1m 5s"
  *   3665000ms -> "1h 1m 5s"
+ *   0ms -> "0ms"
  */
 export function formatDuration(ms: number): string {
+  if (ms === 0) {
+    return '0ms';
+  }
+  if (ms < 0) {
+    return `-${formatDuration(-ms)}`;
+  }
   if (ms < 1000) {
     return `${ms}ms`;
   }
