@@ -1,9 +1,9 @@
 #include "commandforge/execution/execution_engine.hpp"
 #include "commandforge/common/logger.hpp"
+#include "commandforge/common/time_utils.hpp"
 #include <random>
 #include <sstream>
 #include <iomanip>
-#include <chrono>
 
 namespace commandforge {
 
@@ -30,17 +30,7 @@ std::string ExecutionEngine::generateUuid() {
 }
 
 std::string ExecutionEngine::currentTimestamp() {
-    auto now = std::chrono::system_clock::now();
-    auto in_time_t = std::chrono::system_clock::to_time_t(now);
-    std::tm buf;
-#if defined(_WIN32) || defined(_WIN64)
-    localtime_s(&buf, &in_time_t);
-#else
-    localtime_r(&in_time_t, &buf);
-#endif
-    std::ostringstream ss;
-    ss << std::put_time(&buf, "%Y-%m-%d %H:%M:%S");
-    return ss.str();
+    return commandforge::currentTimestamp();
 }
 
 bool ExecutionEngine::isDockerAvailable() const {

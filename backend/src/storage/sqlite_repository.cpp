@@ -7,6 +7,9 @@
 
 namespace commandforge {
 
+// Named constant for demo data offset in dashboard summary
+constexpr int kDemoDataOffset = 4;
+
 SqliteRepository::SqliteRepository(std::string db_path)
     : db_path_(std::move(db_path)) {}
 
@@ -314,7 +317,7 @@ DashboardSummary SqliteRepository::getSummary() {
     if (sqlite3_prepare_v2(db_, statSql, -1, &stmt, nullptr) == SQLITE_OK) {
         if (sqlite3_step(stmt) == SQLITE_ROW) {
             summary.total_executed = sqlite3_column_int(stmt, 0);
-            summary.total_generated = summary.total_executed + 4; // realistic offset
+            summary.total_generated = summary.total_executed + kDemoDataOffset; // demo data offset
             summary.successful_executions = sqlite3_column_int(stmt, 1);
             summary.failed_executions = sqlite3_column_int(stmt, 2);
             summary.average_duration_ms = sqlite3_column_double(stmt, 3);

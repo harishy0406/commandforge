@@ -1,10 +1,8 @@
 #include "commandforge/api/controllers.hpp"
 #include "commandforge/common/logger.hpp"
+#include "commandforge/common/time_utils.hpp"
 #include "commandforge/ai/mock_provider.hpp"
 #include "commandforge/ai/openai_provider.hpp"
-#include <chrono>
-#include <iomanip>
-#include <sstream>
 
 namespace commandforge {
 
@@ -21,20 +19,6 @@ ApiController::ApiController(ServerConfig config,
       execution_engine_(std::move(execution_engine)),
       system_monitor_(std::move(system_monitor)) {}
 
-static std::string isoTimestamp() {
-    auto now = std::chrono::system_clock::now();
-    auto in_time_t = std::chrono::system_clock::to_time_t(now);
-    std::tm buf;
-#if defined(_WIN32) || defined(_WIN64)
-    localtime_s(&buf, &in_time_t);
-#else
-    localtime_r(&in_time_t, &buf);
-#endif
-    std::ostringstream ss;
-    ss << std::put_time(&buf, "%Y-%m-%dT%H:%M:%SZ");
-    return ss.str();
-}
-
 nlohmann::json ApiController::handleHealth() {
     uint64_t uptimeSec = 0;
     if (system_monitor_) {
@@ -42,7 +26,7 @@ nlohmann::json ApiController::handleHealth() {
     }
     return {
         {"status", "healthy"},
-        {"timestamp", isoTimestamp()},
+        {"timestamp", commandforge::isoTimestamp()},
         {"version", "1.0.0"},
         {"uptime_seconds", uptimeSec},
         {"execution_adapter", config_.execution_adapter},

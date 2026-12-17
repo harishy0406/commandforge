@@ -1,5 +1,6 @@
 #include "commandforge/config/config.hpp"
 #include <cstdlib>
+#include <unordered_map>
 
 namespace commandforge {
 
@@ -134,40 +135,22 @@ ServerConfig ServerConfig::loadFromEnv() {
     // Check specific provider key fallbacks
     std::string key = getEnvOrDefault("COMMANDFORGE_AI_API_KEY", "");
     if (key.empty()) {
-        if (cfg.ai_provider == "gemini") {
-            key = getEnvOrDefault("GEMINI_API_KEY", "");
-        } else if (cfg.ai_provider == "openrouter") {
-            key = getEnvOrDefault("OPENROUTER_API_KEY", "");
-        } else if (cfg.ai_provider == "nvidia") {
-            key = getEnvOrDefault("NVIDIA_API_KEY", "");
-        } else if (cfg.ai_provider == "groq") {
-            key = getEnvOrDefault("GROQ_API_KEY", "");
-        } else if (cfg.ai_provider == "openai") {
-            key = getEnvOrDefault("OPENAI_API_KEY", "");
+        static const std::unordered_map<std::string, std::string> kProviderKeyEnv = {
+            {"gemini", "GEMINI_API_KEY"},
+            {"openrouter", "OPENROUTER_API_KEY"},
+            {"nvidia", "NVIDIA_API_KEY"},
+            {"groq", "GROQ_API_KEY"},
+            {"openai", "OPENAI_API_KEY"}
+        };
+        auto it = kProviderKeyEnv.find(cfg.ai_provider);
+        if (it != kProviderKeyEnv.end()) {
+            key = getEnvOrDefault(it->second.c_str(), "");
         }
     }
     cfg.ai_api_key = key;
 
-    // Default URLs and models according to provider preset if not explicitly overridden
-    if (cfg.ai_provider == "gemini") {
-        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
-        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", "gemini-2.0-flash");
-    } else if (cfg.ai_provider == "openrouter") {
-        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", "https://openrouter.ai/api/v1/chat/completions");
-        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", "google/gemini-2.0-flash-exp:free");
-    } else if (cfg.ai_provider == "nvidia") {
-        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", "https://integrate.api.nvidia.com/v1/chat/completions");
-        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", "meta/llama-3.3-70b-instruct");
-    } else if (cfg.ai_provider == "ollama") {
-        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", "http://localhost:11434/v1/chat/completions");
-        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", "llama3.2");
-    } else if (cfg.ai_provider == "groq") {
-        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", "https://api.groq.com/openai/v1/chat/completions");
-        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", "llama-3.3-70b-versatile");
-    } else {
-        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", "https://api.openai.com/v1/chat/completions");
-        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", "gpt-4o-mini");
-    }
+    // Apply provider preset defaults for URL and model if not explicitly overridden
+    applyProviderDefaults(cfg);
 
     cfg.execution_adapter = getEnvOrDefault("COMMANDFORGE_EXECUTION_ADAPTER", "docker");
     cfg.docker_image = getEnvOrDefault("COMMANDFORGE_DOCKER_IMAGE", "commandforge-sandbox:latest");
@@ -179,6 +162,25 @@ ServerConfig ServerConfig::loadFromEnv() {
     cfg.monitoring_interval_ms = getEnvIntOrDefault("COMMANDFORGE_MONITORING_INTERVAL_MS", 3000);
 
     return cfg;
+}
+
+static void applyProviderDefaults(ServerConfig& cfg) {
+    const auto& presets = getAIProviderPresets();
+    const AIProviderPreset* preset = nullptr;
+    for (const auto& p : presets) {
+        if (p.id == cfg.ai_provider) {
+            preset = &p;
+            break;
+        }
+    }
+    if (preset) {
+        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", preset->default_url);
+        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", preset->default_model);
+    } else {
+        // Fallback for unknown/custom providers
+        cfg.ai_api_url = getEnvOrDefault("COMMANDFORGE_AI_API_URL", "https://api.openai.com/v1/chat/completions");
+        cfg.ai_model = getEnvOrDefault("COMMANDFORGE_AI_MODEL", "gpt-4o-mini");
+    }
 }
 
 } // namespace commandforge
